@@ -22,7 +22,7 @@ export function ChatHeader({
 }: ChatHeaderProps) {
   return (
     <header className="sticky top-0 z-20 border-b border-border/40 bg-background/80 backdrop-blur-md px-4 py-3">
-      <div className="max-w-3xl mx-auto flex items-center justify-between gap-4">
+      <div className="max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <div className="flex items-center gap-2.5">
           <div className="flex items-center justify-center size-8 rounded-lg bg-primary/10 text-primary border border-primary/20">
             <Bot className="size-4.5" />
@@ -37,7 +37,7 @@ export function ChatHeader({
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex max-w-full flex-wrap items-center gap-2">
           <ModelSelector
             selectedModel={selectedModel}
             onModelChange={onModelChange}

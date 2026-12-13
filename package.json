@@ -42,7 +42,7 @@
   "devDependencies": {
     "@biomejs/biome": "2.2.0",
     "@electric-sql/pglite": "0.5.15",
-    "@playwright/test": "1.56.1",
+    "@playwright/test": "1.66.0",
     "@tailwindcss/postcss": "4.3.4",
     "@types/node": "20.19.43",
     "@types/react": "19.3.0",
