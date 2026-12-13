@@ -87,7 +87,7 @@ test("real HTTP boundaries reject unauthenticated webhook and admin", async ({
   expect((await request.get("/api/admin")).status()).toBe(503);
 });
 
-test("dashboard manages catalog, lead and human intervention", async ({
+test("recorrido comercial: chat, oportunidad y atención humana", async ({
   page,
 }) => {
   const id = "00000000-0000-4000-8000-000000000001";
@@ -100,7 +100,7 @@ test("dashboard manages catalog, lead and human intervention", async ({
         updated_at: new Date().toISOString(),
       },
     ],
-    leads: [{ id, conversation_id: id, status: "new" }],
+    leads: [] as { id: string; conversation_id: string; status: string }[],
     products: [] as {
       sku: string;
       name: string;
@@ -111,6 +111,39 @@ test("dashboard manages catalog, lead and human intervention", async ({
     events: [],
     messages: [] as { id: string; role: string; content: string }[],
   };
+  await page.route("**/api/chat", async (route) => {
+    if (route.request().method() === "POST") {
+      data.leads.push({ id, conversation_id: id, status: "new" });
+      data.messages.push(
+        {
+          id: "client",
+          role: "user",
+          content: "Quiero comprar un teclado. ¿Me puede ayudar un asesor?",
+        },
+        {
+          id: "bot",
+          role: "assistant",
+          content: "Registré tu consulta para que te atienda un asesor.",
+        },
+      );
+      await route.fulfill({
+        json: { message: data.messages[1].content, model: "gemini-3.8-flash" },
+      });
+      return;
+    }
+    await route.fulfill({ json: { messages: data.messages } });
+  });
+  await page.goto("/");
+  await page
+    .getByRole("textbox", { name: "Mensaje", exact: true })
+    .fill("Quiero comprar un teclado. ¿Me puede ayudar un asesor?");
+  await page
+    .getByRole("button", { name: "Enviar mensaje", exact: true })
+    .click();
+  await expect(
+    page.getByText("Registré tu consulta para que te atienda un asesor."),
+  ).toBeVisible();
+  if (process.env.RECORD_DEMO) await page.waitForTimeout(1300);
   await page.route("**/api/admin*", async (route) => {
     if (route.request().method() === "GET") {
       await route.fulfill({ json: data });
@@ -160,16 +193,27 @@ test("dashboard manages catalog, lead and human intervention", async ({
   await expect(
     page.getByText("Hola, soy tu asesor", { exact: false }),
   ).toBeVisible();
+  if (process.env.RECORD_DEMO) await page.waitForTimeout(1200);
   await page.getByRole("button", { name: "Reanudar bot" }).click();
   await expect(page.getByText("Automatizada", { exact: true })).toBeVisible();
   await page.setViewportSize({ width: 390, height: 844 });
-  expect(
-    await page.evaluate(
-      () => document.documentElement.scrollWidth <= innerWidth,
-    ),
-  ).toBe(true);
+  await expect
+    .poll(() =>
+      page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    )
+    .toBe(true);
   await page.getByRole("button", { name: "Cerrar sesión" }).click();
   await expect(
     page.getByRole("heading", { name: /Oportunidades/ }),
   ).toHaveCount(0);
+  await page.goto("/");
+  await expect(
+    page.getByText("Hola, soy tu asesor", { exact: true }),
+  ).toBeVisible();
+  if (process.env.RECORD_DEMO) await page.waitForTimeout(1600);
+  await expect
+    .poll(() =>
+      page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    )
+    .toBe(true);
 });

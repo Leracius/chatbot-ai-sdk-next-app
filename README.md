@@ -69,3 +69,17 @@ Antes de producción, verifica con cuentas de desarrollo: modelos disponibles y 
 Lee [arquitectura y decisiones](docs/architecture.md), [etapas](docs/stages.md) y [validación](docs/verification.md). La interfaz conserva componentes AI Elements/Radix y Streamdown; el valor del proyecto está en integrar y verificar el flujo, no en atribuirse esas bibliotecas.
 
 Modelos revisados el 5 de noviembre de 2026 contra la [documentación de Google](https://firebase.google.com/docs/ai-logic/models?api=dev): `gemini-3.8-flash` y `gemini-3.5-flash-lite`. La disponibilidad y cuota por cuenta requieren el preflight. AI SDK permanece en la versión mayor 5 para mantener el contrato existente; migrar a una versión mayor reciente requiere otra revisión de APIs y pruebas.
+
+## Recorrido de evaluación
+
+[Ver video del recorrido con datos ficticios](docs/recorrido-comercial.webm).
+
+1. En el chat web, consultá por un producto y pedí hablar con un asesor. Cuando el servicio detecta intención comercial o una solicitud de atención, registra una oportunidad asociada a la conversación.
+2. En `/dashboard`, abrí la oportunidad. Cambiá su estado a contactada y elegí **Tomar conversación** para pausar la respuesta automática.
+3. Respondé desde el panel y volvé al chat para ver el mensaje. **Reanudar bot** devuelve la conversación a la atención automática.
+
+El flujo automatizado del navegador usa datos de prueba y respuestas interceptadas. No requiere credenciales reales, no contacta a clientes y no envía mensajes a WhatsApp.
+
+### Duplicados y respuestas tardías del proveedor
+
+Los eventos entrantes se identifican por instancia e ID de mensaje. PostgreSQL reserva el evento antes de procesarlo, y una restricción única limita las oportunidades a una por conversación. Para un envío cuyo resultado sigue incierto, el sistema registra el estado de revisión y el operador coteja el historial de Evolution antes de resolverlo. Así se evita reintentar automáticamente un mensaje que pudo haberse entregado.

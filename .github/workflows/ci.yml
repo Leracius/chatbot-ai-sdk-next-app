@@ -21,7 +21,15 @@ jobs:
           node-version: 22
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm exec biome check --changed --since=origin/main
+      - name: Biome on changed files
+        shell: bash
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: |
+          if [[ -z "$BASE_SHA" || "$BASE_SHA" =~ ^0+$ ]] || ! git cat-file -e "$BASE_SHA^{commit}"; then
+            BASE_SHA="$(git merge-base HEAD origin/main)"
+          fi
+          pnpm exec biome check --changed --since="$BASE_SHA" --no-errors-on-unmatched
       - run: pnpm audit --prod
       - run: pnpm typecheck
       - run: pnpm test
